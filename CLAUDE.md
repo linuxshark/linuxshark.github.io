@@ -4,23 +4,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Is
 
-GitHub Pages site (linuxshark.github.io) — a collection of IT/VoIP/Cloud recipes. Static site using Jekyll with the `slate` theme, configured in `_config.yml`.
+GitHub Pages site (linuxshark.github.io) — a collection of IT/VoIP/Cloud/AI recipes. Static HTML, no build step
+(`.nojekyll`): GitHub Pages serves `master` as is.
 
 ## Structure
 
-- `README.md` — Landing page content (rendered as site index by GitHub Pages)
-- `_config.yml` — Jekyll config (theme only)
-- `recipes/` — Category index pages linking to external GitHub repos:
-  - `asterisk/index.md` — Asterisk VoIP recipes
-  - `linux/index.md` — Linux sysadmin recipes
-  - `cloudcomputing/index.md` — AWS/OpenStack/K8s recipes
+- `index.html` — the whole portal: hero, then «Knowledge Base» with collapsible categories (`.category`). Each recipe
+  is an `<a class="recipe-card">` linking to its GitHub repo (or to a sub-site in this repo). Categories today:
+  AI & Agents, Secrets, Asterisk, Linux, Cloud Computing.
+- `dojo/` — sub-site for `agentic-dojo-kit` (Spanish): `index.html` landing, `dojo-ninja.svg` mascot,
+  `arquitectura.gif`, and `arquitectura/` = a copy of the kit's `docs/arquitectura/` build (interactive diagram).
+  When the kit regenerates its diagram, copy `docs/arquitectura/{index.html,assets,arquitectura.gif}` again.
+- `README.md` — legacy text; the site itself is `index.html`.
 
-## Key Details
+## Adding a recipe
 
-- No build step needed — GitHub Pages builds automatically on push to `master`
-- All recipe content lives in separate GitHub repos; this site only links to them
-- Content is plain Markdown, no front matter used
-- To preview locally: `gem install jekyll bundler && bundle exec jekyll serve`
+1. Pick a category in `index.html` (or add one: header with `.category-icon.<name>` + `.dot.<name>` colors in the
+   `<style>` block).
+2. Add an `<a class="recipe-card">` with `<span class="dot <name>">`, `<span class="text">` and the arrow, and bump
+   `.category-count`. External repos open in a new tab (`target="_blank" rel="noopener"`); sub-sites in this repo
+   don't.
 
 ## Commit Convention
 

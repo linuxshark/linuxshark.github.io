@@ -162,6 +162,7 @@
   .category-icon.linux { background: rgba(0, 212, 255, 0.12); }
   .category-icon.cloud { background: rgba(123, 47, 247, 0.12); }
   .category-icon.secrets { background: rgba(251, 191, 36, 0.12); }
+  .category-icon.agents { background: rgba(240, 138, 60, 0.12); }
   .category h3 { font-size: 20px; font-weight: 600; color: #f8fafc; }
   .category-count {
     font-size: 12px; color: #64748b;
@@ -211,6 +212,7 @@
   .recipe-card .dot.linux { background: #00d4ff; box-shadow: 0 0 8px rgba(0, 212, 255, 0.4); }
   .recipe-card .dot.cloud { background: #7b2ff7; box-shadow: 0 0 8px rgba(123, 47, 247, 0.4); }
   .recipe-card .dot.secrets { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.4); }
+  .recipe-card .dot.agents { background: #f08a3c; box-shadow: 0 0 8px rgba(240, 138, 60, 0.4); }
   .recipe-card .text { color: #cbd5e1; font-size: 14px; }
   .recipe-card:hover .text { color: #f1f5f9; }
 
@@ -283,6 +285,23 @@
   <div class="recipes-header">
     <h2>Knowledge Base</h2>
     <p>Santiago de Chile</p>
+  </div>
+
+  <!-- AI & AGENTS -->
+  <div class="category" onclick="this.classList.toggle('open')">
+    <div class="category-header">
+      <div class="category-icon agents">🥷</div>
+      <h3>AI &amp; Agents</h3>
+      <span class="category-count">1</span>
+      <span class="category-chevron">▶</span>
+    </div>
+    <div class="recipe-list">
+      <a href="dojo/" class="recipe-card" onclick="event.stopPropagation()">
+        <span class="dot agents"></span>
+        <span class="text">agentic-dojo-kit — Claude Code agent-team plugin: team, protection, panel &amp; guided adoption</span>
+        <span class="arrow">→</span>
+      </a>
+    </div>
   </div>
 
   <!-- SECRETS -->

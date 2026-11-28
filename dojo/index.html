@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>agentic-dojo-kit — LinuxShark</title>
+<meta name="description" content="Kit para trabajar con agent teams de Claude Code: team de agentes, panel del paquete, protección de commits y adopción guiada según el stack del repo.">
+<link rel="icon" href="dojo-ninja.svg" type="image/svg+xml">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #0f0f23; color: #e2e8f0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  a { color: #00d4ff; }
+  code, pre { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+
+  /* NAV (mismo estilo que el portal) */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: rgba(15, 15, 35, 0.85);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.1); padding: 16px 0;
+  }
+  .nav-inner {
+    max-width: 960px; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+  .nav-logo-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #00d4ff, #7b2ff7);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .nav-logo-text { color: #00d4ff; font-weight: 600; font-size: 17px; letter-spacing: 0.5px; }
+  .nav-links { display: flex; gap: 24px; }
+  .nav-links a { color: #94a3b8; text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .nav-links a:hover { color: #00d4ff; }
+
+  /* HERO */
+  .hero {
+    padding: 140px 24px 72px; text-align: center; position: relative;
+    background:
+      radial-gradient(ellipse at 20% 40%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 40%, rgba(240, 138, 60, 0.08) 0%, transparent 50%);
+  }
+  .hero img { width: 168px; height: 168px; margin-bottom: 20px; filter: drop-shadow(0 8px 30px rgba(123, 47, 247, 0.35)); }
+  .hero h1 { font-size: 46px; font-weight: 800; letter-spacing: -1px; color: #fff; }
+  .hero-subtitle {
+    color: #f08a3c; font-size: 15px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase; margin: 6px 0 18px;
+  }
+  .hero-desc { color: #94a3b8; font-size: 16px; max-width: 620px; margin: 0 auto 30px; }
+  .hero-links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 8px; text-decoration: none;
+    font-size: 14px; font-weight: 500; transition: all 0.2s;
+  }
+  .btn.primary { background: linear-gradient(135deg, #00d4ff, #7b2ff7); color: #fff; }
+  .btn.primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn.secondary { border: 1px solid rgba(0, 212, 255, 0.3); color: #00d4ff; }
+  .btn.secondary:hover { background: rgba(0, 212, 255, 0.08); }
+
+  .divider {
+    max-width: 960px; margin: 0 auto; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.3), rgba(123, 47, 247, 0.3), transparent);
+  }
+
+  section.block { max-width: 960px; margin: 0 auto; padding: 64px 24px; }
+  section.block h2 { font-size: 28px; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
+  section.block .lead { color: #64748b; font-size: 15px; margin-bottom: 28px; }
+
+  /* TARJETAS */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .card {
+    padding: 20px; border-radius: 12px;
+    background: rgba(30, 30, 60, 0.5); border: 1px solid rgba(0, 212, 255, 0.08);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .card:hover { background: rgba(30, 30, 60, 0.8); border-color: rgba(0, 212, 255, 0.25); }
+  .card .icon { font-size: 22px; margin-bottom: 8px; }
+  .card h3 { font-size: 16px; color: #f1f5f9; margin-bottom: 6px; }
+  .card p { font-size: 14px; color: #94a3b8; }
+  .card code { font-size: 12.5px; color: #ffd2a6; background: rgba(240, 138, 60, 0.1); padding: 1px 5px; border-radius: 4px; }
+
+  /* CÓDIGO */
+  .terminal {
+    position: relative; border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(0, 212, 255, 0.15); background: #0b0b1c;
+  }
+  .terminal-bar { display: flex; gap: 6px; padding: 10px 14px; background: rgba(30, 30, 60, 0.6); }
+  .terminal-bar i { width: 10px; height: 10px; border-radius: 50%; display: block; background: #475569; }
+  .terminal pre { padding: 18px 20px; font-size: 14px; color: #e2e8f0; overflow-x: auto; }
+  .terminal pre .c { color: #64748b; }
+  .copy {
+    position: absolute; top: 6px; right: 8px; font-size: 12px; cursor: pointer;
+    color: #94a3b8; background: transparent; border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 6px; padding: 3px 10px;
+  }
+  .copy:hover { color: #00d4ff; border-color: rgba(0, 212, 255, 0.4); }
+
+  /* ARQUITECTURA */
+  .arch { text-align: center; }
+  .arch a.frame {
+    display: block; border-radius: 14px; overflow: hidden;
+    border: 1px solid rgba(0, 212, 255, 0.15); transition: border-color 0.2s;
+  }
+  .arch a.frame:hover { border-color: rgba(0, 212, 255, 0.4); }
+  .arch img { width: 100%; display: block; }
+  .arch .hint { margin-top: 12px; font-size: 13px; color: #64748b; }
+
+  /* PASOS */
+  ol.steps { list-style: none; counter-reset: paso; display: grid; gap: 12px; }
+  ol.steps li {
+    counter-increment: paso; position: relative; padding: 14px 18px 14px 58px;
+    background: rgba(30, 30, 60, 0.5); border: 1px solid rgba(0, 212, 255, 0.08); border-radius: 10px;
+    color: #cbd5e1; font-size: 15px;
+  }
+  ol.steps li::before {
+    content: counter(paso); position: absolute; left: 16px; top: 13px;
+    width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #00d4ff, #7b2ff7); color: #fff; font-weight: 700; font-size: 14px;
+  }
+  ol.steps code { color: #ffd2a6; font-size: 13.5px; }
+
+  /* CRÉDITOS */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(0, 212, 255, 0.08); }
+  th { color: #94a3b8; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  td { color: #cbd5e1; }
+  td a { text-decoration: none; }
+  td a:hover { text-decoration: underline; }
+
+  footer {
+    text-align: center; padding: 40px 24px; border-top: 1px solid rgba(0, 212, 255, 0.08);
+    color: #475569; font-size: 13px;
+  }
+  footer a { text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 32px; }
+    .hero img { width: 128px; height: 128px; }
+    .nav-links { gap: 14px; }
+    .terminal pre { font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="../" class="nav-logo">
+      <div class="nav-logo-icon">🦈</div>
+      <span class="nav-logo-text">LinuxShark</span>
+    </a>
+    <div class="nav-links">
+      <a href="#instalar">Instalar</a>
+      <a href="#arquitectura">Arquitectura</a>
+      <a href="https://github.com/linuxshark/agentic-dojo-kit" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <img src="dojo-ninja.svg" alt="Mascota de dojo-dev-kit: un ninja encapuchado con el kanji 道">
+  <h1>agentic-dojo-kit</h1>
+  <div class="hero-subtitle">Agent teams de Claude Code, con disciplina</div>
+  <p class="hero-desc">
+    Un plugin de Claude Code (<code>dojo-dev-kit</code>) que trae el team de agentes, la skill que orquesta cada
+    paquete, un panel que te avisa cuando te toca intervenir y una red que impide que los agentes commiteen.
+    Se adopta en cualquier repo según su stack.
+  </p>
+  <div class="hero-links">
+    <a href="#instalar" class="btn primary">Instalar ↓</a>
+    <a href="arquitectura/#/dojo-dev-kit/0" class="btn secondary">Diagrama interactivo</a>
+    <a href="https://github.com/linuxshark/agentic-dojo-kit" class="btn secondary" target="_blank" rel="noopener">Ver en GitHub</a>
+  </div>
+</header>
+
+<div class="divider"></div>
+
+<section class="block" id="que-trae">
+  <h2>Qué trae</h2>
+  <p class="lead">Lo invariable vive en el plugin; lo propio de tu proyecto, en su <code>CLAUDE.md</code>.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="icon">🥷</div>
+      <h3>Team de agentes</h3>
+      <p><code>backend</code>, <code>frontend</code>, <code>qa</code>, <code>security</code> y <code>deployment</code>, lanzados como <code>dojo-dev-kit:&lt;rol&gt;</code>. Solo entran los que pide el plan.</p>
+    </div>
+    <div class="card">
+      <div class="icon">📜</div>
+      <h3>Skill implementa-paquete</h3>
+      <p>El lead sigue la secuencia: plan, TDD por task, rulings en el ledger, compuerta de irreversibles, revisión y gate.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🛡️</div>
+      <h3>Protección de commits</h3>
+      <p>Un hook bloquea <code>git commit</code>, <code>git push</code> y despliegues hechos por agentes. Solo en repos adoptados.</p>
+    </div>
+    <div class="card">
+      <div class="icon">📟</div>
+      <h3>Panel del paquete</h3>
+      <p>Fase, avance por dominio, agentes y alertas al lado del chat. «Te toca commitear» solo con gate verde y revisión limpia.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🧭</div>
+      <h3>Adopción guiada</h3>
+      <p><code>/dojo-dev-kit:adoptar</code> detecta tu stack (React, Svelte, Django, Go…) y recomienda solo lo que corresponde.</p>
+    </div>
+    <div class="card">
+      <div class="icon">⚙️</div>
+      <h3>La máquina (trinquete)</h3>
+      <p>Tu linter como árbitro determinista: oxlint, ruff o golangci-lint. La deuda heredada no rompe el gate; la nueva sí.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="block" id="instalar">
+  <h2>Instalar</h2>
+  <p class="lead">Este repo es también un marketplace de plugins. Dentro de Claude Code:</p>
+  <div class="terminal">
+    <div class="terminal-bar"><i></i><i></i><i></i></div>
+    <button class="copy" data-copiar="/plugin marketplace add linuxshark/agentic-dojo-kit&#10;/plugin install dojo-dev-kit@agentic-dojo-kit">copiar</button>
+<pre><span class="c"># 1. Añade el marketplace y el plugin</span>
+/plugin marketplace add linuxshark/agentic-dojo-kit
+/plugin install dojo-dev-kit@agentic-dojo-kit
+
+<span class="c"># 2. En tu repo, deja que el kit mire el stack y te proponga</span>
+/dojo-dev-kit:adoptar
+
+<span class="c"># 3. Trabaja con el team</span>
+activa el team e implementa docs/carrito/plan.md con el mod</pre>
+  </div>
+  <p class="lead" style="margin-top:16px">
+    Requisitos: Claude Code 2.1.332+, <code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code>, Node 22+ y git.
+    Guía completa en <a href="https://github.com/linuxshark/agentic-dojo-kit/blob/main/docs/adoptar.md" target="_blank" rel="noopener">docs/adoptar.md</a>.
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<section class="block arch" id="arquitectura">
+  <h2>Arquitectura</h2>
+  <p class="lead">Del plan aprobado al commit de la persona dueña, en seis pasos.</p>
+  <a class="frame" href="arquitectura/#/dojo-dev-kit/0">
+    <img src="arquitectura.gif" alt="Diagrama animado: persona dueña, lead, team, hook de protección, revisión y gate, panel y commit" loading="lazy">
+  </a>
+  <p class="hint">Haz clic para abrir la versión interactiva (pasos con ← →).</p>
+</section>
+
+<div class="divider"></div>
+
+<section class="block" id="flujo">
+  <h2>El ciclo de un paquete</h2>
+  <p class="lead">Lo que el panel dibuja y la skill hace cumplir.</p>
+  <ol class="steps">
+    <li><b>Plan.</b> La persona dueña aprueba un plan con tasks <code>T&lt;N&gt;</code>, dominios y equipo.</li>
+    <li><b>Tasks.</b> El lead arma solo los roles del plan; cada task con su test en rojo antes del verde.</li>
+    <li><b>Revisión.</b> La máquina (linter con trinquete) y el juez (thermos) revisan el cambio.</li>
+    <li><b>Gate.</b> Corre lo que el cambio puede romper; nada de verdes sin haber corrido.</li>
+    <li><b>Informe.</b> Con gate verde y revisión limpia, el panel avisa: te toca commitear. Commiteas tú.</li>
+  </ol>
+</section>
+
+<div class="divider"></div>
+
+<section class="block" id="creditos">
+  <h2>Créditos</h2>
+  <p class="lead">El kit se apoya en trabajo de otros. No redistribuye nada: cada pieza se instala desde su fuente.</p>
+  <table>
+    <tr><th>Qué</th><th>Para qué</th><th>Fuente</th></tr>
+    <tr><td>thermos</td><td>El juez: revisión de cierre del paquete</td><td><a href="https://github.com/cursor/plugins" target="_blank" rel="noopener">cursor/plugins</a></td></tr>
+    <tr><td>anti-slop</td><td>La máquina en JS/TS (reglas de oxlint)</td><td><a href="https://github.com/dmmulroy/anti-slop" target="_blank" rel="noopener">dmmulroy/anti-slop</a></td></tr>
+    <tr><td>oxlint · ruff · golangci-lint</td><td>Linters que el trinquete sabe leer</td><td><a href="https://github.com/oxc-project/oxc" target="_blank" rel="noopener">oxc</a> · <a href="https://github.com/astral-sh/ruff" target="_blank" rel="noopener">ruff</a> · <a href="https://github.com/golangci/golangci-lint" target="_blank" rel="noopener">golangci-lint</a></td></tr>
+    <tr><td>Árbitros del código</td><td>Modelo de la máquina y el juez</td><td><a href="https://www.tododeia.com/community/arbitros-del-codigo" target="_blank" rel="noopener">tododeia.com</a></td></tr>
+    <tr><td>superpowers</td><td>Planes, TDD, subagentes y rulings</td><td><a href="https://github.com/obra/superpowers" target="_blank" rel="noopener">obra/superpowers</a></td></tr>
+    <tr><td>arch-explainer</td><td>Diagrama isométrico animado</td><td><a href="https://github.com/linuxshark/arch-explainer" target="_blank" rel="noopener">linuxshark/arch-explainer</a></td></tr>
+  </table>
+</section>
+
+<footer>
+  <p>Licencia MIT · <a href="https://github.com/linuxshark/agentic-dojo-kit">agentic-dojo-kit</a> · parte de <a href="../">LinuxShark</a> 🦈</p>
+</footer>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.getAttribute('data-copiar')).then(function () {
+        b.textContent = 'copiado';
+        setTimeout(function () { b.textContent = 'copiar'; }, 1500);
+      });
+    });
+  });
+</script>
+</body>
+</html>
