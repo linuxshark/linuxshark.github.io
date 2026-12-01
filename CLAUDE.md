@@ -13,7 +13,7 @@ GitHub Pages site (linuxshark.github.io) — a collection of IT/VoIP/Cloud/AI re
   `<section class="zone">` per category stacked as ocean depth zones, and a fixed depth meter whose ticks are built
   by the inline script from the `.zone` sections. Categories today: AI & Agents, Secrets, Asterisk, Linux,
   Cloud Computing.
-- `dojo/` — sub-site for `agentic-dojo-kit` (Spanish): `index.html` landing, `dojo-ninja.svg` mascot,
+- `dojo/` — sub-site for `agentic-dojo-kit` (Spanish): `index.html` landing («Pixel Dojo» theme, same palette as the portal), `dojo-ninja.svg` mascot (pixel-art Clawd ninja, generated from a 20×14 grid),
   `arquitectura.gif`, and `arquitectura/` = a copy of the kit's `docs/arquitectura/` build (interactive diagram).
   When the kit regenerates its diagram, copy `docs/arquitectura/{index.html,assets,arquitectura.gif}` again.
 - `README.md` — legacy text; the site itself is `index.html`.
