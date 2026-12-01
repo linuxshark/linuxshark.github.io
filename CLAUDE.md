@@ -9,9 +9,10 @@ GitHub Pages site (linuxshark.github.io) — a collection of IT/VoIP/Cloud/AI re
 
 ## Structure
 
-- `index.html` — the whole portal: hero, then «Knowledge Base» with collapsible categories (`.category`). Each recipe
-  is an `<a class="recipe-card">` linking to its GitHub repo (or to a sub-site in this repo). Categories today:
-  AI & Agents, Secrets, Asterisk, Linux, Cloud Computing.
+- `index.html` — the whole portal, «The Abyss» theme: hero with an SVG shark (`<symbol id="shark">`), then one
+  `<section class="zone">` per category stacked as ocean depth zones, and a fixed depth meter whose ticks are built
+  by the inline script from the `.zone` sections. Categories today: AI & Agents, Secrets, Asterisk, Linux,
+  Cloud Computing.
 - `dojo/` — sub-site for `agentic-dojo-kit` (Spanish): `index.html` landing, `dojo-ninja.svg` mascot,
   `arquitectura.gif`, and `arquitectura/` = a copy of the kit's `docs/arquitectura/` build (interactive diagram).
   When the kit regenerates its diagram, copy `docs/arquitectura/{index.html,assets,arquitectura.gif}` again.
@@ -19,11 +20,11 @@ GitHub Pages site (linuxshark.github.io) — a collection of IT/VoIP/Cloud/AI re
 
 ## Adding a recipe
 
-1. Pick a category in `index.html` (or add one: header with `.category-icon.<name>` + `.dot.<name>` colors in the
-   `<style>` block).
-2. Add an `<a class="recipe-card">` with `<span class="dot <name>">`, `<span class="text">` and the arrow, and bump
-   `.category-count`. External repos open in a new tab (`target="_blank" rel="noopener"`); sub-sites in this repo
-   don't.
+1. Pick a `<section class="zone">` in `index.html` (or add one: copy a zone, give it an `id`, a depth range, a
+   stratum name, and a `--glow` color declared in `:root`; the depth meter picks it up automatically).
+2. Add an `<a class="recipe-card">` inside its `.recipe-list` with `<h3>`, `<p>`, `.tags` and the `.go` icon.
+   External repos open in a new tab (`target="_blank" rel="noopener"`, diagonal-arrow icon); sub-sites in this repo
+   don't (straight-arrow icon).
 
 ## Commit Convention
 

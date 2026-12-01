@@ -2,520 +2,337 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LinuxShark — Recipes for IT &amp; VoIP Survival</title>
-<meta name="description" content="Knowledge base by Raúl E. Linares N. — Recipes for IT infrastructure, Asterisk VoIP, Linux systems and cloud computing.">
+<meta name="description" content="Knowledge base by Raúl E. Linares N. — Recipes for IT infrastructure, Asterisk VoIP, Linux systems, cloud computing and AI agents.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: #0f0f23;
-    color: #e2e8f0;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
+  :root{
+    --fg:#EAF6FB; --fg-2:#A9C6D3; --fg-3:#7397A8; --line:rgba(169,198,211,.14); --d:0;
+    --display:'Bricolage Grotesque', system-ui, sans-serif; --mono:'Geist Mono', ui-monospace, monospace;
+    /* zone glows: add a new one here when adding a category */
+    --agents:#FF8A3D; --secrets:#F5C542; --asterisk:#3DDC97; --linux:#4CC9F0; --cloud:#A78BFA;
   }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;background:#010407}
+  body{min-height:100dvh;color:var(--fg);font:400 17px/1.6 var(--display);-webkit-font-smoothing:antialiased;
+    background:linear-gradient(180deg,#0F5F80 0%,#0A3B57 14%,#072538 32%,#04141F 55%,#020A11 78%,#010407 100%)}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid #7FE7FF;outline-offset:3px;border-radius:4px}
+  .skip{position:absolute;left:16px;top:-60px;z-index:20;background:var(--fg);color:#031522;padding:10px 16px;border-radius:8px;font-weight:600}
+  .skip:focus{top:16px}
 
-  /* PARTICLE CANVAS */
-  #particles {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    z-index: 0; pointer-events: none;
-  }
+  /* water: light from the surface fades out, marine snow fades in as you descend */
+  .caustics{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:calc(.55 - var(--d) * .55);
+    background:radial-gradient(60% 40% at 30% 0%,rgba(150,230,255,.22),transparent 70%),radial-gradient(40% 30% at 75% 5%,rgba(150,230,255,.14),transparent 70%)}
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:calc(var(--d) * .8);
+    background-image:radial-gradient(1.2px 1.2px at 20% 30%,#cfefff 50%,transparent 51%),radial-gradient(1px 1px at 70% 60%,#cfefff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 45% 80%,#cfefff 50%,transparent 51%),radial-gradient(1px 1px at 85% 15%,#cfefff 50%,transparent 51%);
+    background-size:340px 340px,260px 260px,420px 420px,300px 300px;animation:sink 40s linear infinite}
+  @keyframes sink{to{background-position:0 340px,0 260px,0 420px,0 300px}}
 
-  /* NAV */
-  nav {
-    position: fixed; top: 0; width: 100%; z-index: 100;
-    background: rgba(15, 15, 35, 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(0, 212, 255, 0.1);
-    padding: 16px 0;
-  }
-  .nav-inner {
-    max-width: 960px; margin: 0 auto; padding: 0 24px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .nav-logo {
-    display: flex; align-items: center; gap: 10px;
-    text-decoration: none; color: inherit;
-  }
-  .nav-logo-icon {
-    width: 36px; height: 36px; border-radius: 50%;
-    background: linear-gradient(135deg, #00d4ff, #7b2ff7);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px;
-  }
-  .nav-logo-text {
-    color: #00d4ff; font-weight: 600; font-size: 17px;
-    letter-spacing: 0.5px;
-  }
-  .nav-links { display: flex; gap: 24px; }
-  .nav-links a {
-    color: #94a3b8; text-decoration: none; font-size: 14px;
-    transition: color 0.2s;
-  }
-  .nav-links a:hover { color: #00d4ff; }
+  /* nav */
+  header.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:20px 32px}
+  .brand{display:flex;align-items:center;gap:10px;font:600 18px var(--display)}
+  .brand img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid rgba(169,198,211,.35)}
+  .top nav{display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(2,10,17,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(169,198,211,.15)}
+  .top nav a{padding:8px 16px;border-radius:999px;font-size:14px;color:var(--fg-2);transition:background .2s,color .2s}
+  .top nav a:hover{background:rgba(234,246,251,.1);color:var(--fg)}
 
-  /* HERO */
-  .hero {
-    min-height: 70vh; display: flex; align-items: center;
-    justify-content: center; text-align: center;
-    padding: 120px 24px 60px;
-    position: relative; z-index: 1;
-  }
-  .hero::before {
-    content: '';
-    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-    background:
-      radial-gradient(ellipse at 20% 50%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 50%, rgba(123, 47, 247, 0.08) 0%, transparent 50%);
-    pointer-events: none;
-  }
-  .hero-content { position: relative; z-index: 1; max-width: 700px; }
-  .hero h1 {
-    font-size: 48px; font-weight: 800; letter-spacing: -1px;
-    background: linear-gradient(135deg, #e2e8f0, #ffffff);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text;
-    margin-bottom: 8px;
-  }
-  .hero-subtitle {
-    color: #7b2ff7; font-size: 18px; font-weight: 500;
-    letter-spacing: 2px; text-transform: uppercase;
-    margin-bottom: 20px;
-  }
-  .hero-desc {
-    color: #94a3b8; font-size: 16px; line-height: 1.7;
-    max-width: 560px; margin: 0 auto 32px;
-  }
-  .hero-links { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-  .hero-links a {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 10px 20px; border-radius: 8px;
-    text-decoration: none; font-size: 14px; font-weight: 500;
-    transition: all 0.2s;
-  }
-  .hero-links .primary {
-    background: linear-gradient(135deg, #00d4ff, #7b2ff7);
-    color: white;
-  }
-  .hero-links .primary:hover { opacity: 0.9; transform: translateY(-1px); }
-  .hero-links .secondary {
-    border: 1px solid rgba(0, 212, 255, 0.3);
-    color: #00d4ff;
-  }
-  .hero-links .secondary:hover { background: rgba(0, 212, 255, 0.08); }
+  /* depth meter */
+  .meter{position:fixed;right:36px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:16px;font:400 12px var(--mono);color:var(--fg-3)}
+  .meter .read{text-align:right;line-height:1}
+  .meter b{display:block;font:500 clamp(30px,2.6vw,40px)/1 var(--mono);color:var(--fg);letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(127,231,255,.35)}
+  .meter b small{font-size:.45em;color:#7FE7FF;margin-left:4px}
+  .meter .zone-name{display:block;margin-top:8px;color:var(--zone,#7FE7FF);transition:color .4s;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+  .meter .track{width:4px;height:min(56vh,460px);background:rgba(169,198,211,.16);position:relative;border-radius:4px;margin-right:6px}
+  .meter .fill{position:absolute;top:0;left:0;width:4px;height:calc(var(--d) * 100%);border-radius:4px;background:linear-gradient(180deg,#7FE7FF,var(--zone,#7FE7FF));box-shadow:0 0 14px rgba(127,231,255,.45)}
+  .meter .head{position:absolute;left:50%;top:calc(var(--d) * 100%);width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);background:var(--fg);box-shadow:0 0 0 4px rgba(127,231,255,.18),0 0 22px 4px var(--zone,#7FE7FF)}
+  .meter .tick{position:absolute;right:14px;transform:translateY(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:11px;color:var(--fg-3);transition:color .3s;cursor:pointer;padding:4px 0}
+  .meter .tick::after{content:"";width:10px;height:1px;background:currentColor}
+  .meter .tick:hover,.meter .tick.on{color:var(--fg)}
+  .meter .tick.on::after{width:16px;background:var(--glow);box-shadow:0 0 8px var(--glow)}
+  .meter .tick i{width:6px;height:6px;border-radius:50%;background:var(--glow);opacity:.5}
+  .meter .tick.on i{opacity:1}
 
-  /* DIVIDER */
-  .section-divider {
-    max-width: 960px; margin: 0 auto;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.3), rgba(123, 47, 247, 0.3), transparent);
-    position: relative; z-index: 1;
-  }
+  /* hero */
+  main{position:relative;z-index:1}
+  .hero{overflow-x:clip;min-height:100dvh;display:grid;align-content:center;padding:120px 32px 80px;max-width:1240px;margin:0 auto;position:relative}
+  .hero h1{font:800 clamp(56px,10vw,148px)/.86 var(--display);letter-spacing:-.045em;font-variation-settings:"opsz" 96;max-width:9ch;position:relative}
+  .hero h1 span{display:block;color:#7FE7FF}
+  .hero .row{display:flex;gap:48px;align-items:flex-end;justify-content:space-between;margin-top:48px;flex-wrap:wrap;position:relative}
+  .hero p{max-width:44ch;font-size:19px;color:var(--fg-2)}
+  .hero p strong{color:var(--fg);font-weight:600}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .2s,box-shadow .3s}
+  .btn.primary{background:#EAF6FB;color:#031522;box-shadow:0 12px 32px -12px rgba(127,231,255,.6)}
+  .btn.primary:hover{transform:translateY(2px);box-shadow:0 6px 20px -10px rgba(127,231,255,.7)}
+  .btn.ghost{border:1px solid rgba(169,198,211,.35)}
+  .btn.ghost:hover{background:rgba(234,246,251,.08)}
 
-  /* RECIPES SECTION */
-  .recipes {
-    max-width: 960px; margin: 0 auto;
-    padding: 80px 24px;
-    position: relative; z-index: 1;
-  }
-  .recipes-header { text-align: center; margin-bottom: 48px; }
-  .recipes-header h2 {
-    font-size: 32px; font-weight: 700; color: #f8fafc;
-    margin-bottom: 8px;
-  }
-  .recipes-header p { color: #64748b; font-size: 15px; }
+  /* sharks */
+  .shark{position:absolute;pointer-events:none;overflow:visible}
+  .shark.near{right:4%;top:24%;width:min(30vw,400px);opacity:.45;filter:blur(1.8px);animation:swim 14s ease-in-out infinite}
+  .shark.far{left:-20%;top:12%;width:min(20vw,240px);opacity:.28;filter:blur(2.2px);animation:cruise 70s linear infinite}
+  .shark .tail{transform-box:fill-box;transform-origin:0% 50%;animation:beat 2.8s ease-in-out infinite}
+  @keyframes swim{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(-48px,16px) rotate(1deg)}}
+  @keyframes cruise{from{transform:translateX(0) scaleX(-1)}to{transform:translateX(150vw) scaleX(-1)}}
+  @keyframes beat{0%,100%{transform:skewY(-5deg)}50%{transform:skewY(5deg)}}
 
-  /* CATEGORY */
-  .category { margin-bottom: 20px; }
-  .category:last-child { margin-bottom: 0; }
-  .category-header {
-    display: flex; align-items: center; gap: 12px;
-    padding: 16px 20px;
-    background: rgba(30, 30, 60, 0.6);
-    border: 1px solid rgba(0, 212, 255, 0.1);
-    border-radius: 10px;
-    cursor: pointer;
-    transition: all 0.2s;
-    user-select: none;
-  }
-  .category-header:hover {
-    background: rgba(30, 30, 60, 0.85);
-    border-color: rgba(0, 212, 255, 0.25);
-  }
-  .category.open .category-header {
-    border-radius: 10px 10px 0 0;
-    border-bottom-color: rgba(0, 212, 255, 0.05);
-  }
-  .category-chevron {
-    margin-left: auto; font-size: 14px; color: #64748b;
-    transition: transform 0.3s;
-  }
-  .category.open .category-chevron { transform: rotate(90deg); }
-  .category-icon {
-    width: 40px; height: 40px; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px; flex-shrink: 0;
-  }
-  .category-icon.asterisk { background: rgba(16, 185, 129, 0.12); }
-  .category-icon.linux { background: rgba(0, 212, 255, 0.12); }
-  .category-icon.cloud { background: rgba(123, 47, 247, 0.12); }
-  .category-icon.secrets { background: rgba(251, 191, 36, 0.12); }
-  .category-icon.agents { background: rgba(240, 138, 60, 0.12); }
-  .category h3 { font-size: 20px; font-weight: 600; color: #f8fafc; }
-  .category-count {
-    font-size: 12px; color: #64748b;
-    background: rgba(100, 116, 139, 0.15);
-    padding: 2px 8px; border-radius: 10px;
-  }
+  /* zones */
+  .zone{max-width:1240px;margin:0 auto;padding:120px 32px;display:grid;grid-template-columns:300px 1fr;gap:64px;scroll-margin-top:60px}
+  .zone .label{position:sticky;top:110px;align-self:start}
+  .zone .depth{font:500 13px var(--mono);color:var(--glow)}
+  .zone .stratum{font:400 13px var(--mono);color:var(--fg-3);margin-top:4px}
+  .zone h2{font:800 clamp(40px,5vw,68px)/.95 var(--display);letter-spacing:-.035em;margin-top:18px}
+  .zone .lamp{width:56px;height:56px;border-radius:50%;margin-top:28px;background:radial-gradient(circle,var(--glow) 0 18%,transparent 60%);box-shadow:0 0 48px 6px color-mix(in srgb,var(--glow) 35%,transparent)}
+  .recipe-list{display:flex;flex-direction:column}
+  .recipe-card{display:grid;grid-template-columns:1fr auto;gap:6px 24px;padding:30px 0;border-top:1px solid var(--line);position:relative;transition:padding .35s cubic-bezier(.2,.8,.2,1)}
+  .recipe-card:last-child{border-bottom:1px solid var(--line)}
+  .recipe-card::after{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--glow);box-shadow:0 0 12px var(--glow);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .recipe-card:hover{padding-left:16px}
+  .recipe-card:hover::after,.recipe-card:focus-visible::after{width:100%}
+  .recipe-card h3{font:600 clamp(22px,2.4vw,30px)/1.15 var(--display);letter-spacing:-.015em;overflow-wrap:anywhere}
+  .recipe-card p{color:var(--fg-2);max-width:60ch}
+  .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .tags span{font:400 12px var(--mono);color:var(--fg-2);padding:4px 10px;border-radius:999px;border:1px solid rgba(169,198,211,.22)}
+  .recipe-card .go{grid-column:2;grid-row:1 / span 3;align-self:center;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(169,198,211,.25);color:var(--fg-2);transition:background .3s,border-color .3s,color .3s}
+  .recipe-card:hover .go{background:var(--glow);border-color:var(--glow);color:#031522}
 
-  /* RECIPE LIST COLLAPSIBLE */
-  .recipe-list {
-    display: flex; flex-direction: column; gap: 10px;
-    max-height: 0; overflow: hidden;
-    transition: max-height 0.4s ease, padding 0.3s ease;
-    padding: 0 0;
-  }
-  .category.open .recipe-list {
-    max-height: 800px;
-    padding: 12px 0 0;
-  }
+  footer{position:relative;z-index:1;text-align:center;padding:120px 32px 64px;color:var(--fg-3);font:400 13px var(--mono)}
+  footer a.up{display:inline-block;font:600 24px var(--display);color:var(--fg-2);margin-bottom:10px;transition:color .2s}
+  footer a.up:hover{color:var(--fg)}
 
-  /* RECIPE CARDS */
-  .recipe-list { display: flex; flex-direction: column; gap: 10px; }
-  .recipe-card {
-    display: flex; align-items: center; gap: 14px;
-    padding: 16px 20px;
-    background: rgba(30, 30, 60, 0.5);
-    border: 1px solid rgba(0, 212, 255, 0.08);
-    border-radius: 10px;
-    text-decoration: none;
-    transition: all 0.2s;
+  /* keep content clear of the depth meter on desktop */
+  @media (min-width:901px){.hero,.zone{padding-right:230px}}
+  @media (max-width:900px){
+    .zone{grid-template-columns:1fr;gap:28px;padding:80px 20px}
+    .zone .label{position:static}
+    .hero{padding:110px 20px 64px}
+    .meter{top:auto;bottom:16px;right:16px;transform:none;padding:12px 16px;border-radius:16px;background:rgba(2,10,17,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(169,198,211,.15)}
+    .meter b{font-size:24px}
+    .meter .zone-name{margin-top:6px;font-size:10px}
+    .meter .track{display:none}
+    header.top{padding:16px 20px}
+    .top nav a:not(:first-child){display:none}
+    .shark.near{width:60vw;top:auto;bottom:4%;right:-6%;opacity:.35}
+    .shark.far{display:none}
   }
-  .recipe-card:hover {
-    background: rgba(30, 30, 60, 0.8);
-    border-color: rgba(0, 212, 255, 0.25);
-    transform: translateX(4px);
-  }
-  .recipe-card .arrow {
-    color: #00d4ff; font-size: 18px; opacity: 0;
-    transition: opacity 0.2s;
-    margin-left: auto; flex-shrink: 0;
-  }
-  .recipe-card:hover .arrow { opacity: 1; }
-  .recipe-card .dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .recipe-card .dot.asterisk { background: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.4); }
-  .recipe-card .dot.linux { background: #00d4ff; box-shadow: 0 0 8px rgba(0, 212, 255, 0.4); }
-  .recipe-card .dot.cloud { background: #7b2ff7; box-shadow: 0 0 8px rgba(123, 47, 247, 0.4); }
-  .recipe-card .dot.secrets { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.4); }
-  .recipe-card .dot.agents { background: #f08a3c; box-shadow: 0 0 8px rgba(240, 138, 60, 0.4); }
-  .recipe-card .text { color: #cbd5e1; font-size: 14px; }
-  .recipe-card:hover .text { color: #f1f5f9; }
-
-  /* FOOTER */
-  footer {
-    text-align: center;
-    padding: 40px 24px;
-    border-top: 1px solid rgba(0, 212, 255, 0.08);
-    color: #475569; font-size: 13px;
-    position: relative; z-index: 1;
-  }
-  footer a { color: #00d4ff; text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
-
-  /* RESPONSIVE */
-  @media (max-width: 640px) {
-    .hero h1 { font-size: 32px; }
-    .hero-subtitle { font-size: 14px; letter-spacing: 1px; }
-    .hero-desc { font-size: 14px; }
-    .nav-links { gap: 16px; }
-    .nav-links a { font-size: 13px; }
-    .recipes-header h2 { font-size: 24px; }
-    .recipe-card { padding: 14px 16px; }
-    .recipe-card .text { font-size: 13px; }
-  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
-<body>
+<body id="top">
+<a class="skip" href="#dive">Skip to recipes</a>
 
-<!-- PARTICLE CANVAS -->
-<canvas id="particles"></canvas>
+<!-- Shark silhouette (great white profile, facing left). Tail is a separate path so it can beat. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="countershade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#01101b"/>
+      <stop offset=".55" stop-color="#03263a"/>
+      <stop offset="1" stop-color="#0b4a68"/>
+    </linearGradient>
+    <symbol id="shark" viewBox="0 0 620 240">
+      <path class="tail" fill="url(#countershade)" d="M520 108 C540 90 560 52 592 10 C590 46 584 86 566 116 C582 136 594 156 600 182 C572 162 548 140 520 126 Z"/>
+      <path fill="url(#countershade)" d="M18 120
+        C30 104 70 90 140 84
+        C175 81 200 79 222 76
+        C240 54 262 26 288 8
+        C284 30 286 54 306 74
+        C360 80 410 88 450 97
+        L458 86 L468 101
+        C488 104 506 106 524 108
+        L524 126
+        C506 128 490 131 476 133
+        L468 148 L458 135
+        C440 138 420 142 402 145
+        L392 166 L376 147
+        C330 151 280 153 232 152
+        C240 176 252 200 262 224
+        C232 206 198 178 170 151
+        C124 150 84 145 54 138
+        C38 134 26 128 18 120 Z"/>
+      <g fill="none" stroke="#7FE7FF" stroke-opacity=".08" stroke-width="1.6" stroke-linecap="round">
+        <path d="M150 104 C146 116 146 128 150 140"/>
+        <path d="M160 102 C156 115 156 129 160 142"/>
+        <path d="M170 101 C166 115 166 129 170 143"/>
+        <path d="M180 100 C176 114 176 129 180 144"/>
+        <path d="M190 100 C186 114 186 129 190 144"/>
+        <path d="M30 124 C48 132 72 136 98 134"/>
+      </g>
+      <circle cx="70" cy="108" r="3.6" fill="#000"/>
+      <circle cx="69" cy="107" r="1" fill="#7FE7FF" fill-opacity=".35"/>
+    </symbol>
+  </defs>
+</svg>
 
-<!-- NAV -->
-<nav>
-  <div class="nav-inner">
-    <a href="#" class="nav-logo">
-      <div class="nav-logo-icon">🦈</div>
-      <span class="nav-logo-text">LinuxShark</span>
-    </a>
-    <div class="nav-links">
-      <a href="#about">About</a>
-      <a href="#recipes">Recipes</a>
-      <a href="mailto:Linares.voip@gmail.com">Contact</a>
+<div class="caustics"></div><div class="snow"></div>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="LinuxShark, back to top"><img src="https://github.com/linuxshark.png?size=80" alt="" width="34" height="34">LinuxShark</a>
+  <nav aria-label="Primary">
+    <a href="#dive">Dive</a>
+    <a href="https://github.com/linuxshark" target="_blank" rel="noopener">GitHub</a>
+    <a href="mailto:Linares.voip@gmail.com">Contact</a>
+  </nav>
+</header>
+
+<div class="meter" aria-hidden="true"><div class="read"><b><span id="depth">0</span><small>m</small></b><span class="zone-name" id="zone">Surface</span></div><div class="track" id="track"><div class="fill"></div><div class="head"></div></div></div>
+
+<main>
+  <section class="hero" id="about">
+    <svg class="shark far" viewBox="0 0 620 240" aria-hidden="true"><use href="#shark"/></svg>
+    <svg class="shark near" viewBox="0 0 620 240" aria-hidden="true"><use href="#shark"/></svg>
+    <h1>Dive into the stack. <span>Surface with answers.</span></h1>
+    <div class="row">
+      <p>Recipes for IT &amp; VoIP survival by <strong>Raúl E. Linares N.</strong> From AI agents near the surface down to Asterisk, Linux and cloud at the bottom of the trench.</p>
+      <div class="cta">
+        <a class="btn primary" href="#dive">Start the dive
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/ra%C3%BAl-linares-773527114/" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>LinkedIn</a>
+      </div>
     </div>
+  </section>
+
+  <div id="dive">
+
+    <!-- AI & AGENTS -->
+    <section class="zone" id="agents" style="--glow:var(--agents)">
+      <div class="label"><div class="depth">0 – 200 m</div><div class="stratum">Epipelagic zone</div><h2>AI &amp; Agents</h2><div class="lamp"></div></div>
+      <div class="recipe-list">
+        <a class="recipe-card" href="dojo/">
+          <h3>agentic-dojo-kit</h3>
+          <p>Claude Code agent-team plugin: team, protection, panel &amp; guided adoption.</p>
+          <div class="tags"><span>Claude Code</span><span>Plugin</span></div>
+          <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- SECRETS -->
+    <section class="zone" id="secrets" style="--glow:var(--secrets)">
+      <div class="label"><div class="depth">200 – 1,000 m</div><div class="stratum">Mesopelagic zone</div><h2>Secrets</h2><div class="lamp"></div></div>
+      <div class="recipe-list">
+        <a class="recipe-card" href="https://github.com/linuxshark/vault-training" target="_blank" rel="noopener">
+          <h3>vault-training</h3>
+          <p>HashiCorp Vault Associate (003): study interface &amp; training.</p>
+          <div class="tags"><span>Vault</span><span>Cert 003</span></div>
+          <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ASTERISK -->
+    <section class="zone" id="asterisk" style="--glow:var(--asterisk)">
+      <div class="label"><div class="depth">1,000 – 4,000 m</div><div class="stratum">Bathypelagic zone</div><h2>Asterisk</h2><div class="lamp"></div></div>
+      <div class="recipe-list">
+        <a class="recipe-card" href="https://github.com/linuxshark/asterisk-autoinstall" target="_blank" rel="noopener">
+          <h3>asterisk-autoinstall</h3>
+          <p>Asterisk 11 + DAHDI 2.10 automatic install.</p>
+          <div class="tags"><span>Debian 8</span></div>
+          <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        </a>
+        <a class="recipe-card" href="https://github.com/linuxshark/Asterisk-CentOS7-Install" target="_blank" rel="noopener">
+          <h3>Asterisk-CentOS7-Install</h3>
+          <p>Asterisk 11 + DAHDI 2.10 automatic install.</p>
+          <div class="tags"><span>CentOS 7</span></div>
+          <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        </a>
+        <a class="recipe-card" href="https://github.com/linuxshark/Asterisk-H.A-Corosync-Pacemaker-PCS" target="_blank" rel="noopener">
+          <h3>Asterisk-H.A-Corosync-Pacemaker-PCS</h3>
+          <p>Asterisk high availability with Corosync, Pacemaker and PCS.</p>
+          <div class="tags"><span>CentOS 7</span><span>HA</span></div>
+          <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- LINUX -->
+    <section class="zone" id="linux" style="--glow:var(--linux)">
+      <div class="label"><div class="depth">4,000 – 6,000 m</div><div class="stratum">Abyssopelagic zone</div><h2>Linux</h2><div class="lamp"></div></div>
+      <div class="recipe-list">
+        <a class="recipe-card" href="https://github.com/linuxshark/KB-PhpMyFAQ-install" target="_blank" rel="noopener">
+          <h3>KB-PhpMyFAQ-install</h3>
+          <p>Knowledge base install based on PhpMyFAQ.</p>
+          <div class="tags"><span>CentOS 7</span></div>
+          <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        </a>
+        <a class="recipe-card" href="https://github.com/linuxshark/zabbix-autoinstall" target="_blank" rel="noopener">
+          <h3>zabbix-autoinstall</h3>
+          <p>Zabbix monitoring site install.</p>
+          <div class="tags"><span>CentOS 7</span><span>Monitoring</span></div>
+          <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        </a>
+        <a class="recipe-card" href="https://github.com/linuxshark/sauron-eye" target="_blank" rel="noopener">
+          <h3>sauron-eye</h3>
+          <p>SSL certificate checker, dockerized, with Slack notifications.</p>
+          <div class="tags"><span>Docker</span><span>Slack</span></div>
+          <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- CLOUD COMPUTING -->
+    <section class="zone" id="cloud" style="--glow:var(--cloud)">
+      <div class="label"><div class="depth">6,000 m +</div><div class="stratum">Hadal zone</div><h2>Cloud Computing</h2><div class="lamp"></div></div>
+      <div class="recipe-list">
+        <a class="recipe-card" href="https://github.com/linuxshark/aws-automation-training" target="_blank" rel="noopener">
+          <h3>aws-automation-training</h3>
+          <p>Amazon Web Services automation training. TAC I.T.</p>
+          <div class="tags"><span>AWS</span></div>
+          <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        </a>
+        <a class="recipe-card" href="https://github.com/linuxshark/OpenStack-OCATA-Installing-Tutorial" target="_blank" rel="noopener">
+          <h3>OpenStack-OCATA-Installing-Tutorial</h3>
+          <p>OpenStack Ocata installation tutorial.</p>
+          <div class="tags"><span>OpenStack</span></div>
+          <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        </a>
+        <a class="recipe-card" href="https://github.com/linuxshark/nginx-ingress-ssl" target="_blank" rel="noopener">
+          <h3>nginx-ingress-ssl</h3>
+          <p>Kubernetes Nginx-Ingress controller + Let’s Encrypt SSL certs.</p>
+          <div class="tags"><span>Kubernetes</span><span>TLS</span></div>
+          <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        </a>
+      </div>
+    </section>
+
   </div>
-</nav>
+</main>
 
-<!-- HERO -->
-<section class="hero" id="about">
-  <div class="hero-content">
-    <h1>Raúl E. Linares N.</h1>
-    <div class="hero-subtitle">Recipes for IT &amp; VoIP Survival</div>
-    <p class="hero-desc">
-      Dedicated to every tech-guy-or-gal who loves Information Technologies
-      and wants to learn interesting recipes about common infrastructure,
-      Asterisk, Linux based systems and cloud computing solutions.
-    </p>
-    <div class="hero-links">
-      <a href="#recipes" class="primary">Explore Recipes ↓</a>
-      <a href="https://www.linkedin.com/in/ra%C3%BAl-linares-773527114/" class="secondary" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="https://github.com/linuxshark" class="secondary" target="_blank" rel="noopener">GitHub</a>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- RECIPES -->
-<section class="recipes" id="recipes">
-  <div class="recipes-header">
-    <h2>Knowledge Base</h2>
-    <p>Santiago de Chile</p>
-  </div>
-
-  <!-- AI & AGENTS -->
-  <div class="category" onclick="this.classList.toggle('open')">
-    <div class="category-header">
-      <div class="category-icon agents">🥷</div>
-      <h3>AI &amp; Agents</h3>
-      <span class="category-count">1</span>
-      <span class="category-chevron">▶</span>
-    </div>
-    <div class="recipe-list">
-      <a href="dojo/" class="recipe-card" onclick="event.stopPropagation()">
-        <span class="dot agents"></span>
-        <span class="text">agentic-dojo-kit — Claude Code agent-team plugin: team, protection, panel &amp; guided adoption</span>
-        <span class="arrow">→</span>
-      </a>
-    </div>
-  </div>
-
-  <!-- SECRETS -->
-  <div class="category" onclick="this.classList.toggle('open')">
-    <div class="category-header">
-      <div class="category-icon secrets">🔐</div>
-      <h3>Secrets</h3>
-      <span class="category-count">1</span>
-      <span class="category-chevron">▶</span>
-    </div>
-    <div class="recipe-list">
-      <a href="https://github.com/linuxshark/vault-training" class="recipe-card" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-        <span class="dot secrets"></span>
-        <span class="text">HashiCorp Vault Associate (003) — Study Interface &amp; Training</span>
-        <span class="arrow">→</span>
-      </a>
-    </div>
-  </div>
-
-  <!-- ASTERISK -->
-  <div class="category" onclick="this.classList.toggle('open')">
-    <div class="category-header">
-      <div class="category-icon asterisk">📞</div>
-      <h3>Asterisk</h3>
-      <span class="category-count">3</span>
-      <span class="category-chevron">▶</span>
-    </div>
-    <div class="recipe-list">
-      <a href="https://github.com/linuxshark/asterisk-autoinstall" class="recipe-card" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-        <span class="dot asterisk"></span>
-        <span class="text">Asterisk 11 + DAHDI 2.10 Automatic install on Debian 8</span>
-        <span class="arrow">→</span>
-      </a>
-      <a href="https://github.com/linuxshark/Asterisk-CentOS7-Install" class="recipe-card" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-        <span class="dot asterisk"></span>
-        <span class="text">Asterisk 11 + DAHDI 2.10 Automatic install on CentOS 7</span>
-        <span class="arrow">→</span>
-      </a>
-      <a href="https://github.com/linuxshark/Asterisk-H.A-Corosync-Pacemaker-PCS" class="recipe-card" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-        <span class="dot asterisk"></span>
-        <span class="text">Asterisk H.A with Corosync, Pacemaker and PCS on CentOS 7</span>
-        <span class="arrow">→</span>
-      </a>
-    </div>
-  </div>
-
-  <!-- LINUX -->
-  <div class="category" onclick="this.classList.toggle('open')">
-    <div class="category-header">
-      <div class="category-icon linux">🐧</div>
-      <h3>Linux</h3>
-      <span class="category-count">3</span>
-      <span class="category-chevron">▶</span>
-    </div>
-    <div class="recipe-list">
-      <a href="https://github.com/linuxshark/KB-PhpMyFAQ-install" class="recipe-card" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-        <span class="dot linux"></span>
-        <span class="text">Knowledge Basement install based on PhpMyFAQ on CentOS 7</span>
-        <span class="arrow">→</span>
-      </a>
-      <a href="https://github.com/linuxshark/zabbix-autoinstall" class="recipe-card" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-        <span class="dot linux"></span>
-        <span class="text">Monitoring Site ZABBIX install based on CentOS 7</span>
-        <span class="arrow">→</span>
-      </a>
-      <a href="https://github.com/linuxshark/sauron-eye" class="recipe-card" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-        <span class="dot linux"></span>
-        <span class="text">Sauron Eye SSL certs checker, dockerized and slack notify</span>
-        <span class="arrow">→</span>
-      </a>
-    </div>
-  </div>
-
-  <!-- CLOUD COMPUTING -->
-  <div class="category" onclick="this.classList.toggle('open')">
-    <div class="category-header">
-      <div class="category-icon cloud">☁️</div>
-      <h3>Cloud Computing</h3>
-      <span class="category-count">3</span>
-      <span class="category-chevron">▶</span>
-    </div>
-    <div class="recipe-list">
-      <a href="https://github.com/linuxshark/aws-automation-training" class="recipe-card" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-        <span class="dot cloud"></span>
-        <span class="text">Amazon Web Services (AWS) automating training. TAC I.T</span>
-        <span class="arrow">→</span>
-      </a>
-      <a href="https://github.com/linuxshark/OpenStack-OCATA-Installing-Tutorial" class="recipe-card" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-        <span class="dot cloud"></span>
-        <span class="text">OpenStack -OCATA- Installation tutorial</span>
-        <span class="arrow">→</span>
-      </a>
-      <a href="https://github.com/linuxshark/nginx-ingress-ssl" class="recipe-card" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-        <span class="dot cloud"></span>
-        <span class="text">Kubernetes Nginx-Ingress Controller + LetsEncrypt SSL certs</span>
-        <span class="arrow">→</span>
-      </a>
-    </div>
-  </div>
-
-</section>
-
-<!-- FOOTER -->
 <footer>
-  <p>Built with 🦈 by <a href="https://github.com/linuxshark">LinuxShark</a> · Caracas, Venezuela</p>
+  <a class="up" href="#top">Back to the surface ↑</a>
+  <p>Built with care by <a href="https://github.com/linuxshark">LinuxShark</a> · Caracas → Santiago de Chile</p>
 </footer>
 
-<!-- PARTICLE SYSTEM -->
 <script>
-(function() {
-  var canvas = document.getElementById('particles');
-  var ctx = canvas.getContext('2d');
-  var particles = [];
-  var mouse = { x: null, y: null };
-
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  document.addEventListener('mousemove', function(e) {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-  });
-  document.addEventListener('mouseleave', function() {
-    mouse.x = null;
-    mouse.y = null;
-  });
-
-  var COLORS = [
-    'rgba(0, 212, 255,',
-    'rgba(123, 47, 247,',
-    'rgba(16, 185, 129,'
-  ];
-
-  function Particle() {
-    this.x = Math.random() * canvas.width;
-    this.y = Math.random() * canvas.height;
-    this.size = Math.random() * 2 + 0.5;
-    this.speedX = (Math.random() - 0.5) * 0.4;
-    this.speedY = (Math.random() - 0.5) * 0.4;
-    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
-    this.opacity = Math.random() * 0.5 + 0.1;
-  }
-
-  Particle.prototype.update = function() {
-    this.x += this.speedX;
-    this.y += this.speedY;
-
-    if (mouse.x !== null) {
-      var dx = this.x - mouse.x;
-      var dy = this.y - mouse.y;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 120) {
-        var force = (120 - dist) / 120 * 0.02;
-        this.speedX += dx * force * 0.1;
-        this.speedY += dy * force * 0.1;
-      }
+  // Depth meter: scroll progress mapped to 0 – 10,994 m (Challenger Deep), eased so the abyss feels deep.
+  // One tick per .zone, placed where that zone starts; the active zone tints the meter.
+  (function(){
+    var root=document.documentElement, out=document.getElementById('depth'), label=document.getElementById('zone'),
+        track=document.getElementById('track'), zones=[].slice.call(document.querySelectorAll('.zone')), ticks=[], queued=false;
+    zones.forEach(function(z){
+      var t=document.createElement('a'); t.className='tick'; t.href='#'+z.id; t.tabIndex=-1;
+      t.style.setProperty('--glow',getComputedStyle(z).getPropertyValue('--glow'));
+      t.innerHTML='<i></i>'+z.querySelector('h2').textContent; track.appendChild(t); ticks.push(t);
+    });
+    function max(){return Math.max(1,root.scrollHeight-innerHeight)}
+    function place(){zones.forEach(function(z,i){ticks[i].style.top=(Math.min(1,(z.offsetTop-innerHeight*.4)/max())*100)+'%'})}
+    function update(){
+      var d=Math.min(1,scrollY/max()), cur=-1;
+      root.style.setProperty('--d',d.toFixed(4));
+      out.textContent=Math.round(d*d*10994).toLocaleString('en');
+      zones.forEach(function(z,i){if(scrollY+innerHeight*.4>=z.offsetTop)cur=i});
+      ticks.forEach(function(t,i){t.classList.toggle('on',i===cur)});
+      label.textContent=cur<0?'Surface':zones[cur].querySelector('.stratum').textContent;
+      root.style.setProperty('--zone',cur<0?'#7FE7FF':ticks[cur].style.getPropertyValue('--glow'));
+      queued=false;
     }
-
-    this.speedX *= 0.999;
-    this.speedY *= 0.999;
-
-    if (this.x < -10) this.x = canvas.width + 10;
-    if (this.x > canvas.width + 10) this.x = -10;
-    if (this.y < -10) this.y = canvas.height + 10;
-    if (this.y > canvas.height + 10) this.y = -10;
-  };
-
-  Particle.prototype.draw = function() {
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-    ctx.fillStyle = this.color + this.opacity + ')';
-    ctx.fill();
-  };
-
-  var count = Math.min(Math.floor((canvas.width * canvas.height) / 8000), 150);
-  for (var i = 0; i < count; i++) {
-    particles.push(new Particle());
-  }
-
-  function drawConnections() {
-    for (var i = 0; i < particles.length; i++) {
-      for (var j = i + 1; j < particles.length; j++) {
-        var dx = particles[i].x - particles[j].x;
-        var dy = particles[i].y - particles[j].y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 130) {
-          var opacity = (1 - dist / 130) * 0.12;
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = 'rgba(0, 212, 255, ' + opacity + ')';
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
-        }
-      }
-    }
-  }
-
-  function animate() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (var i = 0; i < particles.length; i++) {
-      particles[i].update();
-      particles[i].draw();
-    }
-    drawConnections();
-    requestAnimationFrame(animate);
-  }
-  animate();
-})();
+    addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(update)}},{passive:true});
+    addEventListener('resize',function(){place();update()});
+    place(); update();
+  })();
 </script>
-
 </body>
 </html>
